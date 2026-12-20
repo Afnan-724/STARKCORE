@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>STARKCORE — Offline Mode</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #07090d;
+        color: #f1f5f9;
+        font-family: system-ui, -apple-system, sans-serif;
+        padding: 24px;
+      }
+      .panel {
+        max-width: 420px;
+        width: 100%;
+        background: #0e131b;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 28px;
+        text-align: center;
+      }
+      h1 { font-size: 22px; margin: 0 0 8px; }
+      p { font-size: 14px; color: #94a3b8; line-height: 1.6; margin: 0 0 20px; }
+      button {
+        background: #f59e0b;
+        color: #07090d;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="panel">
+      <h1>STARKCORE Offline</h1>
+      <p>Network connection is unavailable. Reconnect to synchronize live missions, reminders, and Stark AI responses.</p>
+      <button onclick="window.location.reload()">Retry Connection</button>
+    </div>
+  </body>
+</html>

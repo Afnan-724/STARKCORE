@@ -1,0 +1,6 @@
+{
+  "name": "STARKCORE",
+  "description": "Your Life. Your Mission. Your Command. An Avengers-inspired personal digital command centre and AI intelligence system.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

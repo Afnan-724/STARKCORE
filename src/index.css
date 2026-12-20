@@ -1,0 +1,196 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Rajdhani', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --stark-red: #dc2626;
+    --stark-red-dark: #7f1d1d;
+    --stark-gold: #f59e0b;
+    --stark-gold-soft: #fbbf24;
+    --stark-cyan: #22d3ee;
+    --stark-bg: #040507;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: #040507;
+    color: #f1f5f9;
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.02em;
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Stark Metallic HUD Surfaces */
+.stark-panel {
+  background: linear-gradient(145deg, rgba(11, 14, 21, 0.80) 0%, rgba(7, 9, 14, 0.72) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(245, 158, 11, 0.16);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.stark-panel-hero {
+  background: linear-gradient(145deg, rgba(12, 15, 22, 0.62) 0%, rgba(6, 8, 12, 0.56) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(245, 158, 11, 0.22);
+  box-shadow: 0 16px 40px -14px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(251, 191, 36, 0.12);
+}
+
+.stark-panel-red {
+  background: linear-gradient(145deg, rgba(24, 10, 13, 0.78) 0%, rgba(9, 10, 15, 0.76) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(220, 38, 38, 0.28);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(220, 38, 38, 0.12);
+}
+
+.stark-panel-cyan {
+  background: linear-gradient(145deg, rgba(8, 18, 26, 0.78) 0%, rgba(7, 10, 15, 0.74) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(34, 211, 238, 0.26);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(34, 211, 238, 0.12);
+}
+
+.stark-btn-primary {
+  background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fff7ed;
+  box-shadow: 0 6px 20px -6px rgba(220, 38, 38, 0.55), inset 0 1px 0 rgba(251, 191, 36, 0.35);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease, box-shadow 160ms ease;
+}
+.stark-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+  box-shadow: 0 8px 24px -6px rgba(220, 38, 38, 0.7), inset 0 1px 0 rgba(251, 191, 36, 0.55);
+}
+.stark-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.stark-btn-gold {
+  background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+  border: 1px solid rgba(254, 243, 199, 0.45);
+  color: #09090b;
+  box-shadow: 0 6px 20px -6px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease;
+}
+.stark-btn-gold:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.stark-btn-gold:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.stark-input {
+  background-color: rgba(5, 7, 11, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.stark-input:focus {
+  outline: none;
+  border-color: rgba(245, 158, 11, 0.65);
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.15);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(6, 8, 13, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(220, 38, 38, 0.45), rgba(245, 158, 11, 0.45));
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(220, 38, 38, 0.7), rgba(245, 158, 11, 0.7));
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@keyframes arcRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes arcRotateReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes arcPulse {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes hudScanLine {
+  0% { transform: translateY(-100%); opacity: 0; }
+  15% { opacity: 0.35; }
+  85% { opacity: 0.35; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+
+.arc-spin-slow {
+  animation: arcRotate 26s linear infinite;
+}
+
+.arc-spin-fast {
+  animation: arcRotate 4.5s linear infinite;
+}
+
+.arc-spin-reverse {
+  animation: arcRotateReverse 16s linear infinite;
+}
+
+.arc-spin-reverse-fast {
+  animation: arcRotateReverse 3.2s linear infinite;
+}
+
+.arc-pulse {
+  animation: arcPulse 2.8s ease-in-out infinite;
+}
+
+.arc-pulse-fast {
+  animation: arcPulse 1.05s ease-in-out infinite;
+}
+
+.hud-scan-beam {
+  animation: hudScanLine 9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arc-spin-slow,
+  .arc-spin-fast,
+  .arc-spin-reverse,
+  .arc-spin-reverse-fast,
+  .arc-pulse,
+  .arc-pulse-fast,
+  .hud-scan-beam {
+    animation: none;
+  }
+}
