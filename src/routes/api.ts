@@ -1,6 +1,6 @@
 import { Router, type Response } from 'express';
 import { and, desc, eq, ilike, inArray, sql } from 'drizzle-orm';
-import { db } from '../db/index.ts';
+import { checkDatabaseConnection, db, redactDatabaseSecrets } from '../db/index.ts';
 import {
   aiConversations,
   aiMemories,
@@ -57,9 +57,11 @@ function pruneClientRequestCache(): void {
   }
 }
 
-apiRouter.get('/health', (_req, res) => {
+apiRouter.get('/health', async (_req, res) => {
+  const dbCheck = await checkDatabaseConnection();
   res.json({
-    status: 'ok',
+    status: dbCheck.status === 'error' ? 'degraded' : 'ok',
+    database: dbCheck.status,
     aiConfigured: Boolean(process.env['GEMINI_API_KEY'] && process.env['GEMINI_API_KEY'] !== 'MY_GEMINI_API_KEY'),
     aiModel: PRIMARY_AI_MODEL,
     fallbackModel: FALLBACK_AI_MODEL,
@@ -91,9 +93,9 @@ async function resolveUser(req: AuthRequest) {
 }
 
 function handleError(res: Response, err: unknown, fallback: string) {
-  console.error(fallback, err);
-  const message = err instanceof Error ? err.message : fallback;
-  res.status(500).json({ error: message });
+  const safeMsg = redactDatabaseSecrets(err instanceof Error ? err.message : fallback);
+  console.error(fallback, safeMsg);
+  res.status(500).json({ error: process.env['NODE_ENV'] === 'production' ? fallback : safeMsg });
 }
 
 function handleAiError(res: Response, err: unknown, fallback: string) {

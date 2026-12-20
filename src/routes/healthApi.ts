@@ -1,6 +1,6 @@
 import { Router, type Response } from 'express';
 import { and, desc, eq } from 'drizzle-orm';
-import { db } from '../db/index.ts';
+import { db, redactDatabaseSecrets } from '../db/index.ts';
 import {
   bodyMetrics,
   healthActivityLogs,
@@ -30,9 +30,9 @@ async function resolveUser(req: AuthRequest) {
 }
 
 function handleError(res: Response, err: unknown, fallback: string) {
-  console.error(fallback, err);
-  const message = err instanceof Error ? err.message : fallback;
-  res.status(500).json({ error: message });
+  const safeMsg = redactDatabaseSecrets(err instanceof Error ? err.message : fallback);
+  console.error(fallback, safeMsg);
+  res.status(500).json({ error: process.env['NODE_ENV'] === 'production' ? fallback : safeMsg });
 }
 
 function toFiniteNumber(val: unknown): number | null {

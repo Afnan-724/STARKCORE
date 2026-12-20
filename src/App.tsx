@@ -70,9 +70,22 @@ export default function App() {
     setLoadError(null);
     try {
       const res = await authFetch('/api/dashboard');
+      const contentType = res.headers.get('content-type') ?? '';
       if (!res.ok) {
-        const errBody = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(errBody.error || 'Failed to load STARKCORE command data.');
+        const errBody = contentType.includes('application/json')
+          ? ((await res.json().catch(() => ({}))) as { error?: string })
+          : {};
+        throw new Error(
+          errBody.error ||
+            (res.status === 404
+              ? 'STARKCORE API endpoint not found. Set VITE_API_BASE_URL to your deployed Render backend URL.'
+              : 'Failed to load STARKCORE command data.'),
+        );
+      }
+      if (!contentType.includes('application/json')) {
+        throw new Error(
+          'Received non-JSON response from /api/dashboard. Ensure VITE_API_BASE_URL points to your Render backend URL.',
+        );
       }
       const data = (await res.json()) as DashboardState;
       setDashboard({

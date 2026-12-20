@@ -2,11 +2,47 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig(({ command }) => {
+function sanitizeFrontendApiBaseUrl(rawValue: string | undefined): {
+  safeBaseUrl: string;
+  errorFlag: '' | 'postgres' | 'invalid';
+} {
+  const raw = (rawValue ?? '').trim();
+  if (!raw) return { safeBaseUrl: '', errorFlag: '' };
+  if (/^postgres(ql)?:\/\//i.test(raw)) {
+    console.warn(
+      '[STARKCORE build guard] Blocked a PostgreSQL connection string from being bundled into VITE_API_BASE_URL. Remove it from frontend secrets immediately.',
+    );
+    return { safeBaseUrl: '', errorFlag: 'postgres' };
+  }
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      console.warn('[STARKCORE build guard] Blocked non-HTTP(S) VITE_API_BASE_URL value.');
+      return { safeBaseUrl: '', errorFlag: 'invalid' };
+    }
+    return {
+      safeBaseUrl: parsed.origin + parsed.pathname.replace(/\/+$/, ''),
+      errorFlag: '',
+    };
+  } catch {
+    console.warn('[STARKCORE build guard] Blocked invalid VITE_API_BASE_URL value.');
+    return { safeBaseUrl: '', errorFlag: 'invalid' };
+  }
+}
+
+export default defineConfig(({ command, mode }) => {
+  const fileEnv = loadEnv(mode, process.cwd(), 'VITE_');
+  const rawApiBase = process.env.VITE_API_BASE_URL ?? fileEnv.VITE_API_BASE_URL ?? '';
+  const { safeBaseUrl, errorFlag } = sanitizeFrontendApiBaseUrl(rawApiBase);
+
   return {
+    define: {
+      'import.meta.env.VITE_API_BASE_URL': JSON.stringify(safeBaseUrl),
+      __STARKCORE_API_URL_ERROR__: JSON.stringify(errorFlag),
+    },
     plugins: [
       react(),
       tailwindcss(),
