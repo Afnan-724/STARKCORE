@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { checkDatabaseConnection } from './src/db/index.ts';
+import { runMigrations } from './src/db/migrate.ts';
 import { apiRouter } from './src/routes/api.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -38,6 +39,27 @@ function buildAllowedOrigins(): Set<string> {
 const allowedOrigins = buildAllowedOrigins();
 
 async function startServer() {
+  // Run idempotent Drizzle SQL migrations BEFORE accepting requests.
+  try {
+    const migrationResult = await runMigrations();
+    if (migrationResult.status === 'migrated') {
+      console.log(`PostgreSQL migrations verified (${migrationResult.tableCount} public tables present).`);
+    } else if (migrationResult.status === 'unconfigured') {
+      console.warn('PostgreSQL not configured; set DATABASE_URL on the backend.');
+    } else {
+      console.error('PostgreSQL migration failed:', migrationResult.error);
+      if (isProduction) {
+        process.exit(1);
+      }
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Migration failed';
+    console.error('PostgreSQL startup migration error:', msg);
+    if (isProduction) {
+      process.exit(1);
+    }
+  }
+
   const app = express();
   app.set('trust proxy', 1);
 
